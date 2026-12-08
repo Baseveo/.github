@@ -86,7 +86,7 @@ git push origin origin/<branch>:main
 
 Git refuses the push if it is not a fast-forward: rebase the branch on `main` first. The commits keep their hashes, and GitHub marks the pull request as merged on its own.
 
-The only merge method allowed in the GitHub interface is "Rebase and merge", for when the command line is not at hand. It gives the same history, but GitHub rewrites each commit, which gets a new hash.
+Do not merge from the GitHub interface. None of its buttons fast-forwards: "Rebase and merge", the only one left enabled because GitHub requires at least one, rewrites each commit, which then gets a new hash and GitHub as committer.
 
 ## License
 
