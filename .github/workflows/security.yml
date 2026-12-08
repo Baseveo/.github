@@ -1,0 +1,23 @@
+# Runs on every push to main, every pull request and every Monday, since new vulnerabilities
+# are published without any change here. Nothing is published.
+name: security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 6 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # This repository calls its own copy, so that a pull request checks its changes to it. Other
+  # repositories call it pinned to a commit SHA.
+  security:
+    uses: $/.github/workflows/reusable-security.yml
