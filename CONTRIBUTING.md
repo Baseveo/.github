@@ -1,0 +1,78 @@
+# Contributing to Baseveo
+
+Baseveo is developed in the open, one repository per service. These rules apply to every repository of the [Baseveo organization](https://github.com/Baseveo), unless a repository has its own `CONTRIBUTING.md`.
+
+Write issues, discussions, pull requests and commit messages in English.
+
+## Ways to contribute
+
+| You want to | Go to |
+| --- | --- |
+| Report a bug | An issue in the repository concerned, using the bug report form |
+| Propose a feature or a change of behavior | A discussion in [Baseveo discussions](https://github.com/orgs/Baseveo/discussions), before any code |
+| Fix a bug or a typo | A pull request, linked to its issue when there is one |
+| Report a security vulnerability | Never a public issue: follow [SECURITY.md](SECURITY.md) |
+
+## Before you write code
+
+- Search the existing issues and discussions first.
+- A new feature, or any change to a public API, a protocol, a security mechanism or the set of services, starts with a discussion. A maintainer confirms the direction before a pull request is opened. A pull request for such a change without that agreement is closed.
+- An issue labeled `needs-decision` is waiting for a design decision by the maintainers: do not start on it.
+- Small fixes (bugs, documentation, tests) need no discussion.
+
+## Development
+
+Each repository's `README.md` explains how to build, test and run it, and its `AGENTS.md` lists its structure and the rules not to break. Read both before changing a repository.
+
+- Go repositories: `make check` runs lint, unit tests and the build. Integration tests need a throwaway Postgres 18; the repository's README gives the command.
+- TypeScript repositories (`baseveo-js`, `baseveo-studio`): `pnpm install && pnpm check`.
+- Add or update tests for the behavior you change. A bug fix comes with a test that fails without the fix.
+
+## Commits
+
+### Message format
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix(scope):`, `docs:`, `test:`, `refactor:`, `chore:`. The body explains why the change is needed, not only what it does.
+
+### Sign-off (Developer Certificate of Origin)
+
+Every commit must be signed off. A pull request with a commit that is not signed off cannot be merged: the `dco` check fails.
+
+Signing off means adding this line at the end of the commit message, with the same name and email as the commit's author:
+
+```
+Signed-off-by: Your Name <you@example.com>
+```
+
+`git commit -s` adds it for you. With it, you certify the [Developer Certificate of Origin 1.1](https://developercertificate.org/): that you wrote the change, or otherwise have the right to submit it under the repository's license. You keep the copyright on your contribution; nothing is assigned to the project.
+
+The email becomes public in the history. To keep your personal address private, commit with the `noreply` address that GitHub gives you in [your email settings](https://github.com/settings/emails).
+
+Forgot to sign off?
+
+```bash
+# The last commit only
+git commit --amend --signoff --no-edit
+# Every commit of your branch
+git rebase --signoff origin/main
+git push --force-with-lease
+```
+
+### Tools and AI assistants
+
+You may use any tool, including AI assistants, to write a contribution. You remain its author: you must understand every line you submit, have checked that it works, and have the right to submit it.
+
+Only a person can sign off. A commit whose only `Signed-off-by` line names a tool or a bot fails the `dco` check. You may credit a tool with a `Co-authored-by:` line, in addition to your own sign-off.
+
+## Pull requests
+
+- One topic per pull request. Unrelated changes go in separate pull requests.
+- Link the issue in the description with `Closes #123`.
+- Say what you ran to check the change (`make check`, an integration test, a manual test).
+- Label a change that breaks a public API or protocol `breaking`, or ask a maintainer to.
+- Every check must pass: the repository's `check` workflow and `dco`.
+- A maintainer reviews the pull request. Answer review comments with new commits; a maintainer may squash them when merging.
+
+## License
+
+Every Baseveo repository is licensed under [Apache-2.0](LICENSE). As section 5 of the license states, a contribution you submit is licensed under the same terms, without any additional agreement.

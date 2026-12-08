@@ -1,0 +1,39 @@
+name: Bug report
+description: Something does not work as documented.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security vulnerabilities are never reported here: follow [SECURITY.md](https://github.com/Baseveo/.github/blob/main/SECURITY.md).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: The smallest sequence of commands, requests or SQL that shows the problem.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Release tag (for example v0.3.0) or commit.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: How Baseveo runs (baseveo start, Docker Compose, from source), operating system, Postgres version.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and errors
+      description: The relevant log lines and error responses, with secrets and keys removed.
+      render: text
