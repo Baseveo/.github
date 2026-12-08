@@ -1,0 +1,66 @@
+# Security checks shared by every Baseveo repository. Each repository calls this workflow from
+# its own security.yml, pinned there to a commit SHA of this repository: a change here reaches a
+# repository only when its pin is moved. Nothing is published.
+#
+# Tools run at a fixed version, installed by `go run` (checked against the Go checksum database)
+# or `pipx run`, so that no third-party action is needed. To upgrade one, change its version
+# below, then move the pins.
+name: security
+
+on:
+  workflow_call:
+    inputs:
+      go:
+        description: Look for known vulnerabilities reachable from the Go code (govulncheck).
+        type: boolean
+        default: false
+      pnpm:
+        description: Look for known vulnerabilities in the production npm dependencies (pnpm audit).
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # The calling repository, with its whole history, which gitleaks reads.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Go builds gitleaks, and govulncheck in Go repositories. No cache: nothing here is
+      # published, but a cache would be shared with the repository's other workflows.
+      - if: inputs.go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - if: ${{ !inputs.go }}
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27'
+          cache: false
+
+      - name: Look for known vulnerabilities in the Go code and its dependencies
+        if: inputs.go
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+
+      - if: inputs.pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.33.3
+      - name: Look for known vulnerabilities in the production npm dependencies
+        if: inputs.pnpm
+        # Reads the lockfile only: nothing is installed.
+        run: pnpm audit --prod
+
+      - name: Look for secrets in the whole history
+        # Known false positives are listed by fingerprint in the repository's .gitleaksignore.
+        run: go run github.com/zricethezav/gitleaks/v8@v8.30.1 git --no-banner --redact .
+
+      - name: Audit the workflows
+        run: pipx run zizmor==1.33.1 --format github .github/workflows

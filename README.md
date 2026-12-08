@@ -8,6 +8,11 @@ Default community health files of the [Baseveo organization](https://github.com/
 - [.github/ISSUE_TEMPLATE/](.github/ISSUE_TEMPLATE/): bug report form and links for features and vulnerabilities
 - [profile/README.md](profile/README.md): public overview shown on the organization's page
 
+It also holds the workflows every repository runs:
+
+- [.github/workflows/dco.yml](.github/workflows/dco.yml): fails a pull request with a commit that is not signed off; copied as is in every repository
+- [.github/workflows/reusable-security.yml](.github/workflows/reusable-security.yml): security checks (govulncheck, pnpm audit, gitleaks, zizmor), called by each repository's `security.yml` pinned to a commit SHA of this repository. Repositories reach it because this repository's Actions access setting allows the organization's repositories
+
 This repository must stay public: GitHub only reads default community files from a public `.github` repository.
 
 ## License
