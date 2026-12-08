@@ -71,7 +71,22 @@ Only a person can sign off. A commit whose only `Signed-off-by` line names a too
 - Say what you ran to check the change (`make check`, an integration test, a manual test).
 - Label a change that breaks a public API or protocol `breaking`, or ask a maintainer to.
 - Every check must pass: the repository's `check` workflow and `dco`.
-- A maintainer reviews the pull request. Answer review comments with new commits; a maintainer may squash them when merging.
+- A maintainer reviews the pull request. Answer review comments with new commits, then tidy your branch before it is merged: each of its commits lands on `main` as it is, so each one must have a proper message, be signed off and pass the checks on its own.
+
+### Merging
+
+Pull requests are merged without a merge commit and without squashing, so that `main` keeps a straight history made of the commits as their authors wrote them.
+
+Maintainers merge by fast-forward from the command line, once the branch is up to date with `main`:
+
+```bash
+git fetch origin
+git push origin origin/<branch>:main
+```
+
+Git refuses the push if it is not a fast-forward: rebase the branch on `main` first. The commits keep their hashes, and GitHub marks the pull request as merged on its own.
+
+The only merge method allowed in the GitHub interface is "Rebase and merge", for when the command line is not at hand. It gives the same history, but GitHub rewrites each commit, which gets a new hash.
 
 ## License
 
