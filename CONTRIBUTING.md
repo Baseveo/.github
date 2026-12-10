@@ -46,6 +46,8 @@ Signed-off-by: Your Name <you@example.com>
 
 `git commit -s` adds it for you. With it, you certify the [Developer Certificate of Origin 1.1](https://developercertificate.org/): that you wrote the change, or otherwise have the right to submit it under the repository's license. You keep the copyright on your contribution; nothing is assigned to the project.
 
+The one exception is Dependabot, in the pull requests it opens: a bot cannot certify the DCO, and its commits only change dependency versions.
+
 The email becomes public in the history. To keep your personal address private, commit with the `noreply` address that GitHub gives you in [your email settings](https://github.com/settings/emails).
 
 Forgot to sign off?
