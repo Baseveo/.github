@@ -1,0 +1,62 @@
+name: Full stack
+
+on:
+  workflow_call:
+    secrets:
+      BASEVEO_SOURCE_READ_TOKEN:
+        description: Read-only access to the private stack repositories.
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  stack:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # For pull requests this checks out the proposed merge, including the base branch.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: sources/${{ github.event.repository.name }}
+          persist-credentials: false
+      - name: Fetch sibling sources and record exact revisions
+        env:
+          GH_TOKEN: ${{ secrets.BASEVEO_SOURCE_READ_TOKEN || github.token }}
+        run: |
+          for name in js cli gateway auth rest realtime storage meta studio; do
+            repo="Baseveo/baseveo-$name"
+            if [[ "$repo" == "$GITHUB_REPOSITORY" ]]; then
+              sha=$GITHUB_SHA
+            else
+              sha=$(gh api "repos/$repo/commits/main" --jq .sha)
+              # Bootstrap the initial component PRs while SDK main still predates test:e2e.
+              if [[ "$repo" == Baseveo/baseveo-js && "$sha" == 6d6925fabdfdc0a80627d7e35c2aa2c53081d97b ]]; then
+                sha=0257a429b5c23731dede29529b68c89243e04b6d
+              fi
+              folder="sources/baseveo-$name"
+              mkdir "$folder"
+              gh api "repos/$repo/tarball/$sha" | tar -xz --strip-components=1 -C "$folder"
+            fi
+            echo "- [$repo@$sha](https://github.com/$repo/commit/$sha)" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: sources/baseveo-cli/go.mod
+          cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.33.3
+          package_json_file: sources/baseveo-js/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+        working-directory: sources/baseveo-js
+      - run: pnpm test:e2e
+        working-directory: sources/baseveo-js

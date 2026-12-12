@@ -14,6 +14,10 @@ It also holds the workflows every repository runs:
 - [.github/workflows/dco.yml](.github/workflows/dco.yml): fails a pull request with a commit that is not signed off; copied as is in every repository
 - [.github/workflows/reusable-security.yml](.github/workflows/reusable-security.yml): security checks (govulncheck, pnpm audit, gitleaks, zizmor), called by each repository's `security.yml` pinned to a commit SHA of this repository. Repositories reach it because this repository's Actions access setting allows the organization's repositories
 
+The [full-stack workflow](.github/workflows/reusable-e2e.yml) is called at a pinned SHA by the SDK, CLI, Studio and six services. It checks out the calling revision, downloads the other eight repositories at their main revisions and runs the SDK's `pnpm test:e2e`. During the initial rollout only, the last SDK revision without that command selects the first commit that provides it. Review the revision list in the job summary. Fork and Dependabot pull requests are excluded while sources are private.
+
+For private sources, create a fine-grained token owned by Baseveo with Contents read-only for exactly baseveo-js, baseveo-cli, baseveo-studio, baseveo-gateway, baseveo-auth, baseveo-rest, baseveo-realtime, baseveo-storage and baseveo-meta. Set `BASEVEO_SOURCE_READ_TOKEN` as an Actions secret in each of these nine repositories. Rotate it by updating all nine secrets, checking the manual runs and revoking the old token. Only the download step receives it.
+
 This repository must stay public: GitHub only reads default community files from a public `.github` repository.
 
 ## License
