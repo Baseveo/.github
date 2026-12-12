@@ -17,8 +17,20 @@ Write issues, discussions, pull requests and commit messages in English.
 
 - Search the existing issues and discussions first.
 - A new feature, or any change to a public API, a protocol, a security mechanism or the set of services, starts with a discussion. A maintainer confirms the direction before a pull request is opened. A pull request for such a change without that agreement is closed.
-- An issue labeled `needs-decision` is waiting for a design decision by the maintainers: do not start on it.
+- An issue labeled `needs-decision` is waiting for a design decision by the maintainers, and one labeled `needs-details` is not described well enough yet: do not start on either.
 - Small fixes (bugs, documentation, tests) need no discussion.
+
+## Issues
+
+Issues are the only place where work is described and tracked: there is no other to-do list, roadmap file or design document to read first. A discussion or a review that leads to work ends in an issue that says everything needed to do it.
+
+- **Agreed work uses the Task form.** It has the sections a contributor needs to code without asking: why, the decision taken when there was a choice (the options, the one chosen and why), the expected behavior (routes, parameters, responses, errors, configuration), acceptance criteria that tests can check, implementation notes, tests and documentation to write, what is out of scope, and what it depends on.
+- **An issue is ready when every section is filled in.** Until then it carries `needs-details`. When a choice is still open, it carries `needs-decision`, and the choice is made and written in the issue's Decision section before any code.
+- **One issue is one pull request.** Larger work is split into sub-issues; work that spans repositories has a parent issue with one sub-issue per repository.
+- **The milestone says when**: `v1` for Baseveo 1.0.0, `Post-1.0` for later. There is no other priority.
+- **Labels**: `bug`, `enhancement`, `documentation`, `security` (permissions, secrets, information leaks), `breaking` (changes a published API or protocol), `needs-decision`, `needs-details`, `good first issue`.
+- **The organization's Project** shows the issues of every repository on one board: Todo, In progress, Done. A pull request that closes its issue moves it to Done.
+- **What an issue decided stays true in the code and its documentation**: when the work is merged, the README describes the behavior, and code comments explain the reasons that are not obvious. The issue stays as the record of why.
 
 ## Development
 
