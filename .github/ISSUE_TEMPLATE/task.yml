@@ -1,5 +1,6 @@
 name: Task
 description: Work that is agreed, described well enough to be coded without asking.
+projects: ["Baseveo/1"]
 body:
   - type: markdown
     attributes:
@@ -16,7 +17,8 @@ body:
     id: decision
     attributes:
       label: Decision
-      description: When there is a choice to make (design, security, API shape): the options considered, the one chosen and why. Write "None" when there is no choice.
+      description: >-
+        When there is a choice to make (design, security, API shape): the options considered, the one chosen and why. Write "None" when there is no choice.
     validations:
       required: true
   - type: textarea

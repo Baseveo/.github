@@ -10,6 +10,7 @@ Default community health files of the [Baseveo organization](https://github.com/
 
 It also holds the workflows every repository runs:
 
+- [.github/workflows/add-to-project.yml](.github/workflows/add-to-project.yml) adds opened and reopened issues to [Baseveo](https://github.com/orgs/Baseveo/projects/1). Copy it to each repository. Install the private GitHub App with read access to issues and write access to organization projects. Set the Actions variable `PROJECT_APP_CLIENT_ID` and secret `PROJECT_APP_PRIVATE_KEY` in each repository, including when rotating the key. GitHub Free limits organization secrets and variables to public repositories.
 - [.github/workflows/dco.yml](.github/workflows/dco.yml): fails a pull request with a commit that is not signed off; copied as is in every repository
 - [.github/workflows/reusable-security.yml](.github/workflows/reusable-security.yml): security checks (govulncheck, pnpm audit, gitleaks, zizmor), called by each repository's `security.yml` pinned to a commit SHA of this repository. Repositories reach it because this repository's Actions access setting allows the organization's repositories
 
