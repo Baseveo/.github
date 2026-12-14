@@ -13,7 +13,7 @@ permissions:
 jobs:
   stack:
     if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     timeout-minutes: 35
     defaults:
       run:
