@@ -8,8 +8,8 @@
 #    check of that commit passed, and no tag VERSION yet, locally or on GitHub.
 # 2. Prints the commits to tag and the notes each release will get. --dry-run stops here.
 # 3. Asks you to type the version, then tags and pushes the six services and Studio, and waits
-#    for their seven image workflows; then Infra; then the CLI last, since it runs the images of
-#    its own version.
+#    for their seven image workflows; then Infra; then waits for you to rehearse a server
+#    install from the Infra tag; then the CLI last, since it runs the images of its own version.
 # 4. With --upgrade-notes, puts that file (the hand-written sections of releasing.md, "Release
 #    notes") on top of the CLI release.
 #
@@ -210,6 +210,17 @@ echo "Step 2/3: Infra"
 tag_and_push baseveo-infra
 wait_for_all baseveo-infra
 
+echo
+echo "Before the CLI (releasing.md, step 3): rehearse a server install from the Infra tag"
+echo "$version, with the published images and 'bash compose/check-release.sh'."
+read -r -p "Type continue once it works, to tag the CLI: " answer
+if [ "$answer" != continue ]; then
+  echo "release.sh: stopped before the CLI. Tag it later with:" >&2
+  echo "  git -C $root/baseveo-cli tag --annotate --message 'Baseveo $version' $version ${commits[baseveo-cli]}" >&2
+  echo "  git -C $root/baseveo-cli push origin refs/tags/$version" >&2
+  exit 1
+fi
+
 echo "Step 3/3: the CLI"
 tag_and_push baseveo-cli
 wait_for_all baseveo-cli
@@ -224,5 +235,5 @@ fi
 
 echo
 echo "Baseveo $version is released: $cli_release"
-echo "Still by hand (releasing.md, steps 3 and 4): rehearse a server install from the Infra tag,"
-echo "and start a clean CLI project without --source; record the results in the release issue."
+echo "Still by hand (releasing.md, step 4): start a clean CLI project without --source, and record"
+echo "the commits, digests, checksum and results in the release issue."
