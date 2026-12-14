@@ -39,6 +39,8 @@ jobs:
                 sha=0257a429b5c23731dede29529b68c89243e04b6d
               fi
               folder="sources/baseveo-$name"
+              # The self-hosted runner keeps its workspace between runs, so drop the previous run's copy.
+              rm -rf "$folder"
               mkdir "$folder"
               gh api "repos/$repo/tarball/$sha" | tar -xz --strip-components=1 -C "$folder"
             fi
