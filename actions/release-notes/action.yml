@@ -1,0 +1,53 @@
+# Publishes the GitHub release of the version tag that started the workflow, with notes built
+# from the Conventional Commits since the previous version (release-notes.sh). A tag with a
+# hyphen (v1.2.3-rc.1) gives a pre-release. When the release already exists, as on a re-run, its
+# notes are replaced and its files kept.
+#
+# Called from each repository's release.yml, pinned to a commit SHA of this repository, in a job
+# with `contents: write` that checked out the tag with `fetch-depth: 0`: the notes need every
+# commit and tag.
+name: Release notes
+description: Publish the GitHub release of a version tag with notes built from its commits.
+
+inputs:
+  token:
+    description: Token allowed to write the repository's releases, usually github.token.
+    required: true
+  header:
+    description: Markdown put above the notes, for example a link to the version's upgrade notes.
+    required: false
+    default: ''
+  files:
+    description: Directory whose files are attached to the release, such as built binaries.
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Publish the release
+      shell: bash
+      # Inputs and the tag come through env, never pasted into the script, so that they cannot
+      # inject commands.
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        HEADER: ${{ inputs.header }}
+        FILES: ${{ inputs.files }}
+        TAG: ${{ github.ref_name }}
+      run: |
+        notes=$(mktemp)
+        "$GITHUB_ACTION_PATH/release-notes.sh" --repository "$GITHUB_REPOSITORY" --header "$HEADER" "$TAG" > "$notes"
+        cat "$notes" >> "$GITHUB_STEP_SUMMARY"
+
+        if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file "$notes"
+        else
+          prerelease=()
+          case "$TAG" in *-*) prerelease=(--prerelease) ;; esac
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" \
+            --notes-file "$notes" "${prerelease[@]}"
+        fi
+
+        if [ -n "$FILES" ]; then
+          gh release upload "$TAG" "$FILES"/* --repo "$GITHUB_REPOSITORY" --clobber
+        fi
