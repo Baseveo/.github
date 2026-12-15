@@ -24,7 +24,9 @@ permissions:
 
 jobs:
   security:
-    runs-on: self-hosted
+    # The VPS runner only while the repository is private: a public repository takes pull requests
+    # from anyone, so its jobs run on GitHub-hosted runners (Baseveo/.github#6).
+    runs-on: ${{ github.event.repository.private && 'self-hosted' || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       # The calling repository, with its whole history, which gitleaks reads.
