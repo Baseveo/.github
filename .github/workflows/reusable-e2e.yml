@@ -13,9 +13,11 @@ permissions:
 jobs:
   stack:
     if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')
-    # The VPS runner only while the repository is private: a public repository takes pull requests
-    # from anyone, so its jobs run on GitHub-hosted runners (Baseveo/.github#6).
-    runs-on: ${{ github.event.repository.private && 'self-hosted' || 'ubuntu-latest' }}
+    # The full stack runs on the self-hosted VPS runner. The `if` above is what keeps code from
+    # forks and Dependabot off that machine (Baseveo/.github#6): never remove it, and never call
+    # this workflow from pull_request_target or workflow_run, which would run outside code with
+    # the repository's secrets.
+    runs-on: self-hosted
     timeout-minutes: 35
     defaults:
       run:
