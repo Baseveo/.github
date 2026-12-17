@@ -1,40 +1,40 @@
-name: Bug report
-description: Something does not work as documented.
+name: Signaler un bug
+description: Une fonctionnalité ne se comporte pas comme indiqué dans la documentation.
 projects: ["Baseveo/1"]
 body:
   - type: markdown
     attributes:
       value: |
-        Security vulnerabilities are never reported here: follow [SECURITY.md](https://github.com/Baseveo/.github/blob/main/SECURITY.md).
+        Rédigez le titre et la description en français. Ne signalez jamais une faille de sécurité ici. Suivez la [procédure de signalement privé](https://github.com/Baseveo/.github/blob/main/SECURITY.md).
   - type: textarea
     id: what-happened
     attributes:
-      label: What happened
-      description: What you did, what you expected, and what happened instead.
+      label: Problème rencontré
+      description: Quelle action avez-vous effectuée ? Quel résultat attendiez-vous et qu’avez-vous obtenu ?
     validations:
       required: true
   - type: textarea
     id: reproduce
     attributes:
-      label: Steps to reproduce
-      description: The smallest sequence of commands, requests or SQL that shows the problem.
+      label: Étapes pour reproduire le problème
+      description: Donnez la séquence minimale de commandes, de requêtes ou d’instructions SQL qui reproduit le problème.
     validations:
       required: true
   - type: input
     id: version
     attributes:
       label: Version
-      description: Release tag (for example v0.3.0) or commit.
+      description: Indiquez le tag de version (par exemple v0.3.0) ou le commit.
     validations:
       required: true
   - type: textarea
     id: environment
     attributes:
-      label: Environment
-      description: How Baseveo runs (baseveo start, Docker Compose, from source), operating system, Postgres version.
+      label: Environnement
+      description: Comment lancez-vous Baseveo (baseveo start, Docker Compose, depuis les sources) ? Précisez le système d’exploitation et la version de Postgres.
   - type: textarea
     id: logs
     attributes:
-      label: Logs and errors
-      description: The relevant log lines and error responses, with secrets and keys removed.
+      label: Journaux et erreurs
+      description: Copiez les lignes utiles et les messages d’erreur sans les traduire. Retirez les secrets et les clés.
       render: text
