@@ -14,7 +14,9 @@ It also holds the workflows every repository runs:
 - [.github/workflows/dco.yml](.github/workflows/dco.yml): fails a pull request with a commit that is not signed off; copied as is in every repository
 - [.github/workflows/reusable-security.yml](.github/workflows/reusable-security.yml): security checks (govulncheck, pnpm audit, gitleaks, zizmor), called by each repository's `security.yml` pinned to a commit SHA of this repository. Repositories reach it because this repository's Actions access setting allows the organization's repositories
 
-Releases use two tools from this repository:
+Read [Release qualification](RELEASE-QUALIFICATION.md) before creating any distribution tag. All release channels require independently signed evidence. A stable release also requires qualified artifacts and the full set of applicable production checks.
+
+The release tools include
 
 - [actions/release-notes/](actions/release-notes/action.yml): publishes the GitHub release of a version tag, with notes built from the Conventional Commits since the previous version: breaking changes (`!` or a `BREAKING CHANGE:` footer), features, bug fixes, performance, documentation, and maintenance folded. Each repository's `release.yml` calls it pinned to a commit SHA, in a job with `contents: write` that checked out the tag with `fetch-depth: 0`. Its tests: `bash actions/release-notes/release-notes.test.sh`.
 - [scripts/release.sh](scripts/release.sh): releases a Baseveo version from the sibling checkouts of the nine repositories, in the order of `baseveo-docs/releasing.md`. Start with `scripts/release.sh --dry-run vX.Y.Z` to check the repositories and read the notes, then run it without `--dry-run`, with `--upgrade-notes FILE` for the hand-written sections of the CLI release.

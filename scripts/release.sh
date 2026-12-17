@@ -14,7 +14,8 @@
 #    notes") on top of the CLI release.
 #
 # The repositories are the sibling checkouts of this one (--root to change it). It needs git,
-# gh signed in with access to the Baseveo repositories, and jq. A pushed tag never moves: if a
+# gh signed in with access to the Baseveo repositories, jq and the qualification setup
+# documented in RELEASE-QUALIFICATION.md. A pushed tag never moves: if a
 # workflow fails, fix it on main and release the next patch version.
 set -euo pipefail
 
@@ -51,11 +52,13 @@ if [ -n "$upgrade_notes" ] && [ ! -s "$upgrade_notes" ]; then
   echo "release.sh: $upgrade_notes is missing or empty" >&2
   exit 2
 fi
-for tool in git gh jq; do
+for tool in git gh jq python3 ssh-keygen shasum; do
   command -v "$tool" > /dev/null || { echo "release.sh: $tool is required" >&2; exit 1; }
 done
 
 declare -A commits=()
+qualification="$(dirname "$notes_script")/../../scripts/qualification.py"
+policy_hash=$(shasum -a 256 "$qualification" | cut -d ' ' -f 1)
 
 # Prints why a repository cannot be released, or nothing when it can.
 check_repository() {
@@ -76,8 +79,15 @@ check_repository() {
   head=$(git -C "$directory" rev-parse HEAD)
   remote_head=$(git -C "$directory" rev-parse origin/main)
   [ "$head" = "$remote_head" ] || echo "main is not origin/main: pull or push first"
-  if git -C "$directory" rev-parse --verify --quiet "refs/tags/$version" > /dev/null \
-    || [ -n "$(git -C "$directory" ls-remote --tags origin "refs/tags/$version")" ]; then
+  # A partially rolled-out verifier must never result in a partially tagged release.
+  if ! grep -Fq "$policy_hash" "$directory/.github/workflows/release.yml"; then
+    echo "release workflow does not pin the coordinator's qualification policy"
+  fi
+  local remote_tag
+  if ! remote_tag=$(git -C "$directory" ls-remote --tags origin "refs/tags/$version"); then
+    echo "cannot check remote tag $version"
+  elif git -C "$directory" rev-parse --verify --quiet "refs/tags/$version" > /dev/null \
+    || [ -n "$remote_tag" ]; then
     echo "tag $version already exists"
   fi
   # Every check run of the commit must be finished, and none may have failed.
@@ -95,7 +105,7 @@ check_repository() {
     [ -n "$name" ] || continue
     if [ "$status" != completed ]; then
       echo "check '$name' is still $status"
-    elif [[ $conclusion != success && $conclusion != skipped && $conclusion != neutral ]]; then
+    elif [[ $conclusion != success ]]; then
       echo "check '$name' ended in $conclusion"
     fi
   done <<< "$checks"
@@ -120,6 +130,18 @@ if [ "$problems" -gt 0 ]; then
   echo "release.sh: $problems repositories are not ready; nothing was tagged" >&2
   exit 1
 fi
+
+# Pin the same authorization throughout the sequence, including the operator pause.
+qualification_args=(platform "$version")
+for repository in "${all_repositories[@]}"; do
+  qualification_args+=(--commit "$repository=${commits[$repository]}")
+done
+approval=$(python3 -I "$qualification" "${qualification_args[@]}")
+echo "Verified release qualification $approval"
+
+verify_qualification() {
+  python3 -I "$qualification" "${qualification_args[@]}" --expected "$approval" > /dev/null
+}
 
 cli_release="https://github.com/$owner/baseveo-cli/releases/tag/$version"
 header="Part of Baseveo $version. Upgrade notes for the whole version: [baseveo-cli $version]($cli_release)."
@@ -154,6 +176,7 @@ fi
 
 tag_and_push() {
   local repository=$1 directory="$root/$1"
+  verify_qualification
   git -C "$directory" tag --annotate --message "Baseveo $version" "$version" "${commits[$repository]}"
   git -C "$directory" push --quiet origin "refs/tags/$version"
   echo "  tagged $repository at ${commits[$repository]}"
@@ -215,9 +238,7 @@ echo "Before the CLI (releasing.md, step 3): rehearse a server install from the 
 echo "$version, with the published images and 'bash compose/check-release.sh'."
 read -r -p "Type continue once it works, to tag the CLI: " answer
 if [ "$answer" != continue ]; then
-  echo "release.sh: stopped before the CLI. Tag it later with:" >&2
-  echo "  git -C $root/baseveo-cli tag --annotate --message 'Baseveo $version' $version ${commits[baseveo-cli]}" >&2
-  echo "  git -C $root/baseveo-cli push origin refs/tags/$version" >&2
+  echo "release.sh: stopped before the CLI. Keep existing tags immutable and follow the recovery procedure." >&2
   exit 1
 fi
 
@@ -226,6 +247,7 @@ tag_and_push baseveo-cli
 wait_for_all baseveo-cli
 
 if [ -n "$upgrade_notes" ]; then
+  verify_qualification
   generated=$(gh release view "$version" --repo "$owner/baseveo-cli" --json body --jq .body)
   combined=$(mktemp)
   { cat "$upgrade_notes"; printf '\n\n---\n\n%s\n' "$generated"; } > "$combined"
