@@ -26,7 +26,7 @@ def audit(path, channel):
         if name != "authorize":
             require("authorize" in needs and set(needs) <= jobs.keys(), "missing authorization dependency")
         if "uses" in job:
-            require(name == "integration" and job["uses"] == "./.github/workflows/integration.yml"
+            require(name == "integration" and job["uses"] == "$/.github/workflows/integration.yml"
                     and (path.parent / "integration.yml").is_file(), "unexpected reusable workflow")
             continue
         if name != "authorize":
