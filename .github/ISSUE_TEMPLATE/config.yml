@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Propose a feature or a change
+  - name: Proposer une fonctionnalité ou un changement
     url: https://github.com/orgs/Baseveo/discussions
-    about: Features and behavior changes are discussed before any issue or pull request.
-  - name: Report a security vulnerability
+    about: Discutez de votre proposition avant d’ouvrir une issue ou une demande de fusion.
+  - name: Signaler une faille de sécurité
     url: https://github.com/Baseveo/.github/blob/main/SECURITY.md
-    about: Report it privately, never in a public issue.
+    about: Signalez la faille en privé. Ne créez jamais d’issue publique.

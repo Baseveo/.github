@@ -1,38 +1,39 @@
-name: Task
-description: Work that is agreed, described well enough to be coded without asking.
+name: Tâche
+description: Décrire un travail convenu pour qu’une autre personne puisse le réaliser et le vérifier.
 projects: ["Baseveo/1"]
 body:
   - type: markdown
     attributes:
       value: |
-        An issue is the only description of the work: write it so that someone who has not followed the discussion can code it, test it and document it. An issue missing any required section carries `needs-details`; one whose choice is not made yet carries `needs-decision`. See [CONTRIBUTING.md](https://github.com/Baseveo/.github/blob/main/CONTRIBUTING.md#issues).
+        Rédigez le titre et la description en français. L’issue doit suffire pour réaliser, tester et documenter le travail sans avoir suivi la discussion. Conservez les commandes, les identifiants et les erreurs à l’identique.
+        Ajoutez `needs-details` si une rubrique obligatoire est incomplète et `needs-decision` si un choix reste à faire. Consultez le [guide de contribution](https://github.com/Baseveo/.github/blob/main/CONTRIBUTING.md#issues).
   - type: textarea
     id: why
     attributes:
-      label: Why
-      description: The need, who has it, and what happens today without this change.
+      label: Pourquoi
+      description: Qui rencontre le problème et que se passe-t-il aujourd’hui ?
     validations:
       required: true
   - type: textarea
     id: decision
     attributes:
-      label: Decision
+      label: Décision
       description: >-
-        When there is a choice to make (design, security, API shape): the options considered, the one chosen and why. Write "None" when there is no choice.
+        Quels choix avez-vous envisagés pour la conception, la sécurité ou l’API ? Indiquez la solution retenue et sa justification. Écrivez « Aucune » si aucun choix ne s’impose.
     validations:
       required: true
   - type: textarea
     id: behavior
     attributes:
-      label: Expected behavior
-      description: What the code must do, precisely enough to test it. Routes and methods, parameters, request and response bodies, status codes and error reasons, configuration variables and their defaults, SQL objects, CLI commands or screens.
+      label: Comportement attendu
+      description: Décrivez les actions, les résultats et les cas d’erreur. Précisez selon le cas les routes, paramètres, requêtes, réponses, codes HTTP, réglages par défaut, objets SQL, commandes ou écrans.
     validations:
       required: true
   - type: textarea
     id: acceptance
     attributes:
-      label: Acceptance criteria
-      description: A checklist; each item can be checked by a test or a command.
+      label: Critères de validation
+      description: Chaque case doit pouvoir être vérifiée par un test ou une commande.
       value: |
         - [ ]
     validations:
@@ -40,24 +41,24 @@ body:
   - type: textarea
     id: implementation
     attributes:
-      label: Implementation notes
-      description: Files and packages to change, the approach, existing code to reuse, known pitfalls.
+      label: Notes de mise en œuvre
+      description: Quels fichiers et modules modifier ? Précisez la démarche, le code à réutiliser et les pièges à éviter.
     validations:
       required: true
   - type: textarea
     id: tests-docs
     attributes:
-      label: Tests and documentation
-      description: Unit and integration tests to write, and the README, AGENTS.md or site pages to update.
+      label: Tests et documentation
+      description: Indiquez les tests unitaires et d’intégration à écrire et les fichiers README, AGENTS.md ou pages du site à mettre à jour.
     validations:
       required: true
   - type: textarea
     id: out-of-scope
     attributes:
-      label: Out of scope
-      description: What this issue does not do, and where it is tracked if anywhere.
+      label: Hors périmètre
+      description: Précisez ce que cette tâche ne couvre pas et où le reste est suivi.
   - type: textarea
     id: depends-on
     attributes:
-      label: Depends on
-      description: Issues that must be done first, as `Baseveo/<repository>#<number>`.
+      label: Dépendances
+      description: Indiquez les issues à terminer au préalable au format `Baseveo/<dépôt>#<numéro>`.
