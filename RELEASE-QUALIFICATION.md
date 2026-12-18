@@ -66,4 +66,4 @@ Revoke by removing the active envelope and cancelling in-flight jobs. An already
 
 Run `python3 -B -m unittest discover -s scripts`, `python3 -B scripts/qualification_integration.py`, `bash -n scripts/release.sh` and `bash actions/release-notes/release-notes.test.sh` from this repository for offline checks.
 
-`baseveo-go` is not qualified here: it is a library that only Baseveo's own services vendor, released by its own workflow after its checks pass on main and a member of the `core` team approves (see `releasing.md` in baseveo-docs). `scripts/qualification.py` still accepts the `go` channel, which no workflow uses any more.
+`baseveo-go` is not qualified here: it is a library that only Baseveo's own services vendor, released by its own workflow, which a member of the `core` team starts, after its checks pass on main (see `releasing.md` in baseveo-docs). `scripts/qualification.py` still accepts the `go` channel, which no workflow uses any more.
