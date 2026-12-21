@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Releases a Baseveo version: tags the nine repositories of releasing.md with the same version,
-# in its order, and waits for each release workflow before going on.
+# Public alpha: qualification rehearsal only. Never push with an operator identity.
+# The distribution sequence below is retained for the future controlled publisher (#92).
 #
 #   scripts/release.sh [--dry-run] [--upgrade-notes FILE] [--root DIRECTORY] VERSION
 #
@@ -167,7 +167,7 @@ if $dry_run; then
 fi
 
 echo
-echo "Tags are pushed to GitHub, start the release workflows, and never move."
+echo "Rechecking approval. Operator tag creation is blocked during the public alpha."
 read -r -p "Type $version to tag and release it: " answer
 if [ "$answer" != "$version" ]; then
   echo "release.sh: cancelled; nothing was tagged" >&2
@@ -175,11 +175,12 @@ if [ "$answer" != "$version" ]; then
 fi
 
 tag_and_push() {
-  local repository=$1 directory="$root/$1"
+  local repository=$1
   verify_qualification
-  git -C "$directory" tag --annotate --message "Baseveo $version" "$version" "${commits[$repository]}"
-  git -C "$directory" push --quiet origin "refs/tags/$version"
-  echo "  tagged $repository at ${commits[$repository]}"
+  # A valid approval alone cannot turn a human checkout into the release app.
+  # Do not provide a local flag or environment override for this boundary.
+  echo "Release refused: operator tag creation is disabled for $repository (baseveo-docs#92)." >&2
+  exit 1
 }
 
 # Waits for the release workflow run of the tag, which GitHub may list a few seconds after the

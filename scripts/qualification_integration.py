@@ -197,6 +197,13 @@ esac
         self.assertIn("Dry run: nothing was tagged.", result.stdout)
         self.assertFalse((self.root / "write").exists())
 
+    def test_approved_operator_still_cannot_create_a_tag(self):
+        result = self.coordinator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Verified release qualification", result.stdout)
+        self.assertIn("operator tag creation is disabled", result.stderr)
+        self.assertFalse((self.root / "write").exists())
+
     def test_skipped_ci_stops_the_coordinator(self):
         result = self.coordinator(conclusion="skipped")
         self.assertIn("ended in skipped", result.stdout)
