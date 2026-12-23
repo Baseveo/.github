@@ -1,6 +1,6 @@
 # Contributing to Baseveo
 
-Baseveo is developed in the open, one repository per service. These rules apply to every repository of the [Baseveo organization](https://github.com/Baseveo), unless a repository has its own `CONTRIBUTING.md`.
+Baseveo is developed in the open, one repository per service. These rules apply to every repository of the [Baseveo organization](https://github.com/Baseveo), unless a repository has its own `CONTRIBUTING.md`. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 Rédigez les titres et les descriptions des issues en français, y compris les critères de validation et les consignes de test. Conservez les commandes, les identifiants, le code et les messages d’erreur à l’identique.
 
@@ -29,7 +29,7 @@ Issues are the only place where work is described and tracked: there is no other
 - **Agreed work uses the Tâche form.** It has the sections a contributor needs to code without asking: why, the decision taken when there was a choice (the options, the one chosen and why), the expected behavior (routes, parameters, responses, errors, configuration), acceptance criteria that tests can check, implementation notes, tests and documentation to write, what is out of scope, and what it depends on.
 - **An issue is ready when every section is filled in.** Until then it carries `needs-details`. When a choice is still open, it carries `needs-decision`, and the choice is made and written in the issue's Décision section before any code.
 - **One issue is one pull request.** Larger work is split into sub-issues; work that spans repositories has a parent issue with one sub-issue per repository.
-- **The milestone says when**: `v1` for Baseveo 1.0.0, `Post-1.0` for later. There is no other priority.
+- **The milestone says when**: public alpha, public beta, 1.0.0 (stable), or `Post-1.0` for later. There is no other priority.
 - **Labels**: `bug`, `enhancement`, `documentation`, `security` (permissions, secrets, information leaks), `breaking` (changes a published API or protocol), `needs-decision`, `needs-details`, `good first issue`.
 - **The organization's Project** shows the issues of every repository on one board: Todo, In progress, Done. A pull request that closes its issue moves it to Done.
 - **What an issue decided stays true in the code and its documentation**: when the work is merged, the README describes the behavior, and code comments explain the reasons that are not obvious. The issue stays as the record of why.

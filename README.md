@@ -4,6 +4,7 @@ Default community health files of the [Baseveo organization](https://github.com/
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to contribute, how issues describe the work, commit sign-off (DCO), pull requests
 - [SECURITY.md](SECURITY.md): how to report a vulnerability
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md): expected behavior and how to report a problem
 - [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md): pull request description
 - [.github/ISSUE_TEMPLATE/](.github/ISSUE_TEMPLATE/): bug report and task forms, and links for features and vulnerabilities
 - [profile/README.md](profile/README.md): public overview shown on the organization's page
@@ -25,7 +26,7 @@ The [full-stack workflow](.github/workflows/reusable-e2e.yml) is called at a pin
 
 For private sources, create a fine-grained token owned by Baseveo with Contents read-only for exactly baseveo-js, baseveo-cli, baseveo-studio, baseveo-gateway, baseveo-auth, baseveo-rest, baseveo-realtime, baseveo-storage and baseveo-meta. Set `BASEVEO_SOURCE_READ_TOKEN` as an Actions secret in each of these nine repositories. Rotate it by updating all nine secrets, checking the manual runs and revoking the old token. Only the download step receives it.
 
-This repository must stay public: GitHub only reads default community files from a public `.github` repository.
+This repository must be public before any other one, and stay public: GitHub only reads default community files from a public `.github` repository, and a public repository cannot call reusable workflows or actions of a private one.
 
 ## License
 
