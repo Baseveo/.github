@@ -12,12 +12,8 @@ permissions:
 
 jobs:
   stack:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')
-    # The full stack runs on the self-hosted VPS runner. The `if` above is what keeps code from
-    # forks and Dependabot off that machine (Baseveo/.github#6): never remove it, and never call
-    # this workflow from pull_request_target or workflow_run, which would run outside code with
-    # the repository's secrets.
-    runs-on: self-hosted
+    # Use an ephemeral hosted runner for all PRs, including forks and Dependabot.
+    runs-on: ubuntu-latest
     timeout-minutes: 35
     defaults:
       run:
@@ -30,7 +26,8 @@ jobs:
           persist-credentials: false
       - name: Fetch sibling sources and record exact revisions
         env:
-          GH_TOKEN: ${{ secrets.BASEVEO_SOURCE_READ_TOKEN || github.token }}
+          # External PRs may only fetch public sibling sources.
+          GH_TOKEN: ${{ (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')) && secrets.BASEVEO_SOURCE_READ_TOKEN || github.token }}
         run: |
           for name in js cli gateway auth rest realtime storage meta studio; do
             repo="Baseveo/baseveo-$name"
@@ -43,7 +40,6 @@ jobs:
                 sha=0257a429b5c23731dede29529b68c89243e04b6d
               fi
               folder="sources/baseveo-$name"
-              # The self-hosted runner keeps its workspace between runs, so drop the previous run's copy.
               rm -rf "$folder"
               mkdir "$folder"
               gh api "repos/$repo/tarball/$sha" | tar -xz --strip-components=1 -C "$folder"
