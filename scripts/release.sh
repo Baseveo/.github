@@ -14,8 +14,8 @@
 #    notes") on top of the CLI release.
 #
 # The repositories are the sibling checkouts of this one (--root to change it). It needs git,
-# gh signed in with access to the Baseveo repositories, jq and the qualification setup
-# documented in RELEASE-QUALIFICATION.md. A pushed tag never moves: if a
+# Bash 4 or later, gh signed in with access to the Baseveo repositories, jq and, from 1.0, the
+# qualification setup documented in RELEASE-QUALIFICATION.md. A pushed tag never moves: if a
 # workflow fails, fix it on main and release the next patch version.
 set -euo pipefail
 

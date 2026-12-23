@@ -1,14 +1,28 @@
 # Release qualification
 
+## Before 1.0
+
+Versions `v0.x.y` of the platform and of the SDK, pre-releases included, need no signed authorization. A release goes out when:
+
+1. **The commit is ready**: it is on `main`, came through a merged pull request, and every workflow of its push to `main` passed, `check` and `security` at least. The first job of each release workflow reads this from GitHub and refuses the tag otherwise; the next jobs check that they release the same commit. `scripts/release.sh` checks it before each tag.
+2. **The `core` team tags it**: the tag rulesets let nobody else create a version tag, and nobody move or delete one.
+3. **An owner approves the publication**: the publishing jobs run in the `release` environment (`npm` for the SDK), which must have required reviewers. This is a setting of each repository, which the workflows cannot check: without it, the tag alone publishes.
+
+Images are built from the tag, not promoted from a qualified digest. The SDK is tested against the latest Baseveo release, named in its release notes.
+
+The PostgreSQL image, and every version from `v1.0.0-beta.1` and `v1.0.0-rc.1` on, follow the rest of this page. `is_early` in `scripts/qualification.py` draws the line.
+
+## From 1.0
+
 A protected authorization applies to one channel, version, candidate, set of commits and set of artifacts. Every distribution job reads it again immediately before publication and compares it with the first job's fingerprint. The coordinated release script also checks it before the dry run completes, before every tag and before editing CLI release notes. The authorization expires after at most 24 hours. Individual checks must have completed within seven days before signing.
 
-## Activate before the first release
+## Activate before the first qualified release
 
 1. Merge the verifier into Baseveo/.github first. The workflows fetch its Git blob by object ID and verify SHA-256 before execution. For updates, run `git hash-object scripts/qualification.py` and `sha256sum scripts/qualification.py`, update both pins together in every caller and review the resulting changes. Keep the blob reachable. Run `python3 -B scripts/check_release_workflows.py` with PyYAML and all sibling checkouts to audit the pins, dependency graph and publication steps.
 2. Protect main, release workflow files, the verifier, its pins and the orphan branch `release-approvals` in Baseveo/.github. Require review by release owners. Allow only the approval service to add an authorization once per channel and version. Limit removal to incident responders. Disallow replacement, force pushes and branch deletion. Treat all authorization fields as public. Retain private reports and keys outside this repository.
 3. Restrict creation of matching version tags to the approved release identity. Deny updates and deletions separately, including for the creator. Enforce the reviewed main commit policy before granting tag creation. Protect the release environment in all repositories and the npm environment in baseveo-js. Require independent reviewers, prevent self-review and restrict allowed refs to protected release tags or protected main for manual workflows. Restrict package, GitHub Release and registry writes to authorized jobs. Remove alternative publishing credentials. A workflow triggered by a tag cannot prevent creation of the tag itself or protect an older revision lacking that workflow.
 4. Configure two distinct Ed25519 public keys as organization Actions variables `BASEVEO_QUALIFICATION_KEY` and `BASEVEO_REVIEW_KEY`, each containing only `ssh-ed25519 BASE64` without a comment. Export the same trusted values for the local coordinator and wrap command. Keep signing keys with separate custodians, outside publishing jobs. Limit changes to trust variables and forbid repository and environment overrides. Rotate a compromised key and revoke its approvals before continuing.
-5. The built-in token must be able to read the public policy and approval files. If private, provide `BASEVEO_QUALIFICATION_READ_TOKEN` with Contents read on Baseveo/.github only. The workflow token itself has read access only.
+5. The built-in token reads the policy and approval files, which are public.
 6. Rehearse with disposable repositories and registries before enabling real credentials. Verify tag restrictions, revocation between jobs, direct tag attempts, workflow reruns and rejection on API errors. Test with hosted operations unavailable. No public workflow needs hosted infrastructure, onboarding, billing, a private project board or a Cloud credential.
 
 ## Build the authorization
