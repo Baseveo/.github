@@ -2,10 +2,6 @@ name: Full stack
 
 on:
   workflow_call:
-    secrets:
-      BASEVEO_SOURCE_READ_TOKEN:
-        description: Read-only access to the private stack repositories.
-        required: false
 
 permissions:
   contents: read
@@ -26,8 +22,8 @@ jobs:
           persist-credentials: false
       - name: Fetch sibling sources and record exact revisions
         env:
-          # External PRs may only fetch public sibling sources.
-          GH_TOKEN: ${{ (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')) && secrets.BASEVEO_SOURCE_READ_TOKEN || github.token }}
+          # The sibling repositories are public: the token only raises the API's rate limit.
+          GH_TOKEN: ${{ github.token }}
         run: |
           for name in js cli gateway auth rest realtime storage meta studio; do
             repo="Baseveo/baseveo-$name"
