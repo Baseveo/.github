@@ -4,7 +4,7 @@
 
 Postgres is the source of truth for permissions. Every request runs with the caller's Postgres role, so the same row level security (RLS) policies protect your tables, your realtime streams and your files. No service reimplements access control.
 
-> Baseveo is in public alpha: the source is open, APIs may still change before 1.0, and it is not ready for production data. The SDK is not on npm yet.
+> Baseveo is in public alpha: the source is open, APIs may still change before 1.0, and it is not ready for production data.
 
 ## Highlights
 
