@@ -35,6 +35,9 @@ VERSION = rf"v{NUMBER}\.{NUMBER}\.{NUMBER}(?:-(?:rc|beta)\.{NUMBER})?"
 DIGEST = r"[0-9a-f]{64}"
 COMMIT = r"[0-9a-f]{40}"
 NAMESPACE = "baseveo-release-v1"
+# Versions before 1.0 need no signed authorization: see verify_early.
+EARLY = "baseveo-early-release-v1"
+EARLY_WORKFLOWS = {".github/workflows/check.yml", ".github/workflows/security.yml"}
 PLATFORMS = ("darwin_amd64", "darwin_arm64", "linux_amd64", "linux_arm64", "windows_amd64.exe")
 LIMITS = {
     "security": {"critical": 0, "high": 0},
@@ -108,6 +111,36 @@ def required(channel, version):
     return checks, artifacts[channel]
 
 
+def is_early(channel, version):
+    required(channel, version)
+    return channel in ("platform", "sdk") and version.startswith("v0.")
+
+
+def read(path):
+    response = subprocess.run(["gh", "api", "--hostname", "github.com", f"repos/Baseveo/{path}"],
+                              capture_output=True, timeout=30)
+    require(response.returncode == 0, f"cannot read {path}")
+    return json.loads(response.stdout)
+
+
+def verify_early(repository, commit):
+    """Accept a commit of main, merged through a pull request, whose checks on main passed."""
+    require(re.fullmatch(COMMIT, commit), "invalid commit")
+    require(read(f"{repository}/compare/main...{commit}")["status"] in ("identical", "behind"),
+            f"{repository}: commit is not on main")
+    require(any(pull["merged_at"] and pull["base"]["ref"] == "main"
+                for pull in read(f"{repository}/commits/{commit}/pulls")),
+            f"{repository}: commit did not come through a merged pull request")
+    # Only the runs of the push to main: those of the release tag, this one included, share its commit.
+    page = read(f"{repository}/actions/runs?head_sha={commit}&event=push&branch=main&per_page=100")
+    runs = page["workflow_runs"]
+    require(page["total_count"] == len(runs), f"{repository}: incomplete list of checks")
+    missing = EARLY_WORKFLOWS - {run["path"] for run in runs}
+    require(not missing, f"{repository}: no run on main of {', '.join(sorted(missing))}")
+    for run in runs:
+        require(run["conclusion"] == "success", f"{repository}: {run['path']} did not pass on main")
+
+
 def verify_signatures(envelope, keys):
     fields(envelope, {"payload", "qualification", "review"}, "signature envelope")
     payload = envelope["payload"].encode()
@@ -174,11 +207,12 @@ def verify_files(record, path):
         require({item.name for item in path.iterdir()} == expected | {"SHA256SUMS"},
                 "unexpected CLI distribution")
         sums = path / "SHA256SUMS"
-        require(sha256(sums) == record["artifacts"]["cli"], "unqualified CLI checksums")
+        if record["schema"] != EARLY:
+            require(sha256(sums) == record["artifacts"]["cli"], "unqualified CLI checksums")
         lines = sums.read_text().splitlines()
         require(len(lines) == len(expected) and set(lines) ==
                 {f"{sha256(path / name)}  {name}" for name in expected}, "CLI binary mismatch")
-    else:
+    elif record["schema"] != EARLY:
         name = "sdk" if record["channel"] == "sdk" else "studio-package"
         require(sha256(path) == record["artifacts"][name], "unqualified package archive")
 
@@ -207,6 +241,9 @@ def main():
     parser.add_argument("--describe", action="store_true")
     args = parser.parse_args()
     checks, artifacts = required(args.channel, args.version)
+    early = is_early(args.channel, args.version)
+    if early:
+        checks, artifacts = dict.fromkeys(EARLY_WORKFLOWS), set()
     if args.describe:
         print(json.dumps({"checks": {name: sorted(measurements(name)) for name in sorted(checks)},
                           "artifacts": sorted(artifacts),
@@ -226,14 +263,25 @@ def main():
         ref = "refs/heads/main" if args.channel in ("go", "postgres") else "refs/tags/" + args.version
         require(os.environ["GITHUB_REF"] == ref, "wrong publication ref")
         commits = {repository: os.environ["GITHUB_SHA"]}
-    record = fetch(args.channel, args.version)
-    validate(record, args.channel, args.version, commits, time.time())
+    if early:
+        record = {"schema": EARLY, "channel": args.channel, "version": args.version,
+                  "commits": commits, "candidate": "", "artifacts": {}}
+        # The first job of a workflow reads the evidence; the next ones, which hold write tokens
+        # and no right to read it, check that they release the same commit.
+        if args.commit or args.expected is None:
+            for name, commit in commits.items():
+                verify_early(name, commit)
+    else:
+        record = fetch(args.channel, args.version)
+        validate(record, args.channel, args.version, commits, time.time())
     fingerprint = hashlib.sha256(json.dumps(record, sort_keys=True).encode()).hexdigest()
     if args.expected is not None:
         require(fingerprint == args.expected, "authorization changed during release")
     if args.integration is not None:
-        require(record["candidate"] == args.integration, "different integration target")
-    if args.files and artifacts:
+        # An early SDK is tested against the latest release, which the integration job reports.
+        require(re.fullmatch(VERSION, args.integration) if early
+                else record["candidate"] == args.integration, "different integration target")
+    if args.files and (artifacts or early):
         verify_files(record, args.files)
     if args.commit:
         print(fingerprint)

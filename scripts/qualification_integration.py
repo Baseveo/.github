@@ -36,6 +36,9 @@ set -eu
 case "$*" in
   *cloud*) exit 42 ;;
   *'repos/Baseveo/.github/contents/'*) cat "$HOME/envelope" ;;
+  *'/compare/main...'*) echo '{"status":"identical"}' ;;
+  *'/pulls') echo '[{"merged_at":"2026-12-23T10:00:00Z","base":{"ref":"main"}}]' ;;
+  *'/actions/runs?'*) printf '{"total_count":2,"workflow_runs":[{"path":".github/workflows/check.yml","conclusion":"%s"},{"path":".github/workflows/security.yml","conclusion":"success"}]}' "${CI_RESULT:-success}" ;;
   *'/check-runs?'*) printf 'check\\tcompleted\\t%s\\n' "${CI_RESULT:-success}" ;;
   *) exit 43 ;;
 esac
@@ -159,7 +162,46 @@ esac
         (directory / "baseveo_v1.2.3_linux_amd64").write_bytes(b"changed")
         self.assertIn("CLI binary mismatch", self.verify("--files", directory).stderr)
 
-    def coordinator(self, *options, conclusion="success", revoke=False):
+    def early(self, *args, channel="sdk", version="v0.1.0", **environment):
+        repo = "baseveo-js" if channel == "sdk" else "baseveo-cli"
+        env = dict(self.environment, GITHUB_REF="refs/tags/" + version, GITHUB_SHA="a" * 40,
+                   GITHUB_REPOSITORY="Baseveo/" + repo, **environment)
+        return subprocess.run([sys.executable, "-I", SCRIPT, *args, "--", channel, version],
+                              capture_output=True, text=True, env=env)
+
+    def test_early_release_needs_no_authorization(self):
+        (self.root / "envelope").unlink(missing_ok=True)
+        (self.root / "output").unlink(missing_ok=True)
+        result = self.early()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        output = dict(line.split("=") for line in (self.root / "output").read_text().splitlines())
+        self.assertEqual((output["candidate"], output["digest"]), ("", ""))
+        archive = self.root / "early.tgz"
+        archive.write_bytes(b"sdk")
+        approval = output["approval"]
+        self.assertEqual(self.early("--expected", approval, "--integration", "v0.11.0", "--files", archive).returncode, 0)
+        self.assertIn("authorization changed", self.early("--expected", approval, version="v0.1.1").stderr)
+        self.assertIn("integration target", self.early("--expected", approval, "--integration", "").stderr)
+
+    def test_early_release_is_refused_after_failed_checks_or_on_an_unprotected_tag(self):
+        self.assertIn("did not pass on main", self.early(CI_RESULT="failure").stderr)
+        self.environment["GITHUB_REF_PROTECTED"] = "false"
+        self.assertIn("unprotected", self.early().stderr)
+
+    def test_early_cli_still_checks_every_binary(self):
+        directory = self.root / "early"
+        directory.mkdir()
+        names = ["baseveo_v0.11.0_" + suffix for suffix in policy.PLATFORMS]
+        for name in names:
+            (directory / name).write_bytes(b"binary")
+        (directory / "SHA256SUMS").write_text(
+            "".join(f"{hashlib.sha256(b'binary').hexdigest()}  {name}\n" for name in names))
+        self.assertEqual(self.early("--files", directory, channel="platform", version="v0.11.0").returncode, 0)
+        (directory / names[0]).write_bytes(b"changed")
+        self.assertIn("CLI binary mismatch",
+                      self.early("--files", directory, channel="platform", version="v0.11.0").stderr)
+
+    def coordinator(self, *options, conclusion="success", revoke=False, version="v1.2.3"):
         self.sign()
         checkout = self.root / self._testMethodName
         for repo in policy.PLATFORM:
@@ -187,14 +229,20 @@ esac
         stub = notes / "release-notes.sh"
         stub.write_text('#!/bin/bash\ntrue > "$HOME/envelope"\n' if revoke else '#!/bin/bash\nexit 0\n')
         stub.chmod(0o700)
-        return subprocess.run(["bash", scripts / "release.sh", "--root", checkout, *options, "v1.2.3"],
+        return subprocess.run(["bash", scripts / "release.sh", "--root", checkout, *options, version],
                               env=dict(self.environment, TMPDIR=str(self.root), CI_RESULT=conclusion),
-                              input="v1.2.3\n", text=True, capture_output=True)
+                              input=version + "\n", text=True, capture_output=True)
 
     def test_dry_run_checks_nine_repositories_without_tagging(self):
         result = self.coordinator("--dry-run")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Dry run: nothing was tagged.", result.stdout)
+        self.assertFalse((self.root / "write").exists())
+
+    def test_dry_run_of_an_early_version(self):
+        result = self.coordinator("--dry-run", version="v0.11.0")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Verified release qualification", result.stdout)
         self.assertFalse((self.root / "write").exists())
 
     def test_skipped_ci_stops_the_coordinator(self):

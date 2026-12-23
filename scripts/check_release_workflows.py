@@ -57,6 +57,8 @@ def audit(path, channel):
 def main():
     count = 0
     for channel, repos in REPOSITORIES.items():
+        if channel == "go":  # released by its own workflow, without this verifier
+            continue
         for repo in sorted(repos):
             filename = "release-postgres.yml" if channel == "postgres" else "release.yml"
             path = ROOT / repo / ".github/workflows" / filename

@@ -125,3 +125,57 @@ class Authorization(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unavailable"):
             policy.fetch("platform", "v1.2.3")
         request.assert_called_once()
+
+
+class EarlyRelease(unittest.TestCase):
+    """Versions before 1.0: evidence read from GitHub instead of a signed authorization."""
+
+    def setUp(self):
+        self.status = "behind"
+        self.pulls = [{"merged_at": "2026-12-23T10:00:00Z", "base": {"ref": "main"}}]
+        self.runs = [{"path": path, "conclusion": "success"} for path in sorted(policy.EARLY_WORKFLOWS)]
+
+    def verify(self):
+        def read(path):
+            if "/compare/" in path:
+                return {"status": self.status}
+            if path.endswith("/pulls"):
+                return self.pulls
+            self.assertIn("event=push&branch=main", path)
+            return {"total_count": len(self.runs), "workflow_runs": self.runs}
+        with patch("qualification.read", read):
+            policy.verify_early("baseveo-auth", "a" * 40)
+
+    def test_only_platform_and_sdk_before_1_0(self):
+        for channel, version, expected in (
+                ("platform", "v0.11.0", True), ("platform", "v0.11.0-rc.1", True), ("sdk", "v0.1.0", True),
+                ("platform", "v1.0.0", False), ("platform", "v1.0.0-rc.1", False), ("sdk", "v1.0.0", False),
+                ("platform", "v10.0.0", False), ("postgres", "v0.1.0", False)):
+            with self.subTest(channel=channel, version=version):
+                self.assertEqual(policy.is_early(channel, version), expected)
+
+    def test_accepts_a_merged_commit_with_passing_checks(self):
+        self.verify()
+
+    def test_rejects_a_commit_outside_main(self):
+        for self.status in ("ahead", "diverged"):
+            with self.subTest(status=self.status), self.assertRaisesRegex(ValueError, "not on main"):
+                self.verify()
+
+    def test_rejects_a_direct_push(self):
+        for self.pulls in ([], [{"merged_at": None, "base": {"ref": "main"}}],
+                           [{"merged_at": "2026-12-23T10:00:00Z", "base": {"ref": "other"}}]):
+            with self.subTest(pulls=self.pulls), self.assertRaisesRegex(ValueError, "merged pull request"):
+                self.verify()
+
+    def test_rejects_a_missing_workflow(self):
+        self.runs.pop()
+        with self.assertRaisesRegex(ValueError, "no run on main of .*security.yml"):
+            self.verify()
+
+    def test_rejects_an_unfinished_or_failed_run(self):
+        for conclusion in (None, "failure", "cancelled", "skipped"):
+            self.runs.append({"path": ".github/workflows/e2e.yml", "conclusion": conclusion})
+            with self.subTest(conclusion=conclusion), self.assertRaisesRegex(ValueError, "e2e.yml did not pass"):
+                self.verify()
+            self.runs.pop()

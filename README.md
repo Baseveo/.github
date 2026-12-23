@@ -15,7 +15,7 @@ It also holds the workflows every repository runs:
 - [.github/workflows/dco.yml](.github/workflows/dco.yml): fails a pull request with a commit that is not signed off; copied as is in every repository
 - [.github/workflows/reusable-security.yml](.github/workflows/reusable-security.yml): security checks (govulncheck, pnpm audit, gitleaks, zizmor), called by each repository's `security.yml` pinned to a commit SHA of this repository. Repositories reach it because this repository's Actions access setting allows the organization's repositories
 
-Read [Release qualification](RELEASE-QUALIFICATION.md) before creating any distribution tag. All release channels require independently signed evidence. A stable release also requires qualified artifacts and the full set of applicable production checks.
+Read [Release qualification](RELEASE-QUALIFICATION.md) before creating any distribution tag. Before 1.0, a platform or SDK release needs a commit of main with passing checks, a tag from the core team and an owner's approval. From 1.0, all release channels require independently signed evidence, and a stable release also requires qualified artifacts and the full set of applicable production checks.
 
 The release tools include
 
