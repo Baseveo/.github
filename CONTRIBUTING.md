@@ -86,23 +86,22 @@ Only a person can sign off. A commit whose only `Signed-off-by` line names a too
 - Link the issue in the description with `Closes #123`.
 - Say what you ran to check the change (`make check`, an integration test, a manual test).
 - Label a change that breaks a public API or protocol `breaking`, or ask a maintainer to.
-- Every check must pass: the repository's `check` workflow and `dco`.
+- Every required check must pass: `dco`, `security / security` and the repository's own jobs, such as `check` and `integration`. GitHub lists them on the pull request.
 - A maintainer reviews the pull request. Answer review comments with new commits, then tidy your branch before it is merged: each of its commits lands on `main` as it is, so each one must have a proper message, be signed off and pass the checks on its own.
 
 ### Merging
 
 Pull requests are merged without a merge commit and without squashing, so that `main` keeps a straight history made of the commits as their authors wrote them.
 
-Maintainers merge by fast-forward from the command line, once the branch is up to date with `main`:
+A maintainer merges with **Rebase and merge** on GitHub, without ticking the box that bypasses the rules, once:
 
-```bash
-git fetch origin
-git push origin origin/<branch>:main
-```
+- another maintainer than the author of the last push has approved it, and every review thread is resolved. A new push cancels the approval;
+- every required check is green;
+- the branch is rebased on `main`, if GitHub reports a conflict.
 
-Git refuses the push if it is not a fast-forward: rebase the branch on `main` first. The commits keep their hashes, and GitHub marks the pull request as merged on its own.
+GitHub rewrites each commit: it gets a new hash and GitHub as committer. Its author, message and `Signed-off-by` lines stay.
 
-Do not merge from the GitHub interface. None of its buttons fast-forwards: "Rebase and merge", the only one left enabled because GitHub requires at least one, rewrites each commit, which then gets a new hash and GitHub as committer.
+**Emergencies.** A maintainer may bypass the rules, or push to `main`, only to repair a broken `main`, fix a security problem or unblock a release. They write the reason, the commit and what was skipped in the pull request, or in an issue for a direct push. For a security problem that is not public yet, they write it in the private advisory instead. Another maintainer then reviews the change and records the review in the same place.
 
 ## License
 
