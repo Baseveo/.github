@@ -162,12 +162,21 @@ esac
         (directory / "baseveo_v1.2.3_linux_amd64").write_bytes(b"changed")
         self.assertIn("CLI binary mismatch", self.verify("--files", directory).stderr)
 
-    def early(self, *args, channel="sdk", version="v0.1.0", **environment):
+    def early(self, *args, channel="sdk", version="v0.1.0", owner="baseveo", **environment):
         repo = "baseveo-js" if channel == "sdk" else "baseveo-cli"
         env = dict(self.environment, GITHUB_REF="refs/tags/" + version, GITHUB_SHA="a" * 40,
-                   GITHUB_REPOSITORY="Baseveo/" + repo, **environment)
+                   GITHUB_REPOSITORY=f"{owner}/{repo}", **environment)
         return subprocess.run([sys.executable, "-I", SCRIPT, *args, "--", channel, version],
                               capture_output=True, text=True, env=env)
+
+    def test_owner_in_any_case_but_no_other(self):
+        for owner in ("baseveo", "Baseveo"):
+            with self.subTest(owner=owner):
+                result = self.early(owner=owner)
+                self.assertEqual(result.returncode, 0, result.stderr)
+        for owner in ("baseveo-fork", "someone", ""):
+            with self.subTest(owner=owner):
+                self.assertIn("unexpected repository owner", self.early(owner=owner).stderr)
 
     def test_early_release_needs_no_authorization(self):
         (self.root / "envelope").unlink(missing_ok=True)

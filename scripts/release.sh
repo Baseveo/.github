@@ -19,7 +19,7 @@
 # workflow fails, fix it on main and release the next patch version.
 set -euo pipefail
 
-owner=Baseveo
+owner=baseveo
 image_repositories=(baseveo-gateway baseveo-auth baseveo-rest baseveo-realtime baseveo-storage baseveo-meta baseveo-studio)
 all_repositories=("${image_repositories[@]}" baseveo-infra baseveo-cli)
 notes_script="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/actions/release-notes/release-notes.sh"
