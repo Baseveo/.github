@@ -254,7 +254,8 @@ def main():
         fields(commits, REPOSITORIES[args.channel], "local repository")
     else:
         owner, repository = os.environ["GITHUB_REPOSITORY"].split("/")
-        require(owner == "Baseveo", "unexpected repository owner")
+        # GitHub gives the name in the case the organization has now, and ignores case elsewhere.
+        require(owner.lower() == "baseveo", "unexpected repository owner")
         require(os.environ["GITHUB_REF_PROTECTED"] == "true", "unprotected release ref")
         if args.channel in ("platform", "sdk"):
             event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
