@@ -12,7 +12,7 @@ import sys
 import tempfile
 import time
 
-IMAGES = {"baseveo-" + name for name in "auth gateway meta realtime rest storage studio".split()}
+IMAGES = {"baseveo-" + name for name in "auth functions gateway meta realtime rest storage studio".split()}
 PLATFORM = IMAGES | {"baseveo-cli", "baseveo-infra"}
 REPOSITORIES = {"platform": PLATFORM, "sdk": {"baseveo-js"}, "go": {"baseveo-go"},
                 "postgres": {"baseveo-infra"}}
@@ -104,8 +104,7 @@ def required(channel, version):
     else:
         checks = BASE | (PREVIEW if candidate else STABLE[channel])
     artifacts = {
-        "platform": set() if candidate else IMAGES | {"cli", "studio-package", "sdk", "ssr",
-                                                      "baseveo-functions", "postgres"},
+        "platform": set() if candidate else IMAGES | {"cli", "studio-package", "sdk", "ssr", "postgres"},
         "sdk": {"sdk"}, "postgres": {"postgres"}, "go": set(),
     }
     return checks, artifacts[channel]

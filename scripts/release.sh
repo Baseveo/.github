@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Releases a Baseveo version: tags the nine repositories of releasing.md with the same version,
+# Releases a Baseveo version: tags the ten repositories of releasing.md with the same version,
 # in its order, and waits for each release workflow before going on.
 #
 #   scripts/release.sh [--dry-run] [--upgrade-notes FILE] [--root DIRECTORY] VERSION
@@ -7,8 +7,8 @@
 # 1. Checks every repository: a clean checkout of main, equal to origin/main, with every CI
 #    check of that commit passed, and no tag VERSION yet, locally or on GitHub.
 # 2. Prints the commits to tag and the notes each release will get. --dry-run stops here.
-# 3. Asks you to type the version, then tags and pushes the six services and Studio, and waits
-#    for their seven image workflows; then Infra; then waits for you to rehearse a server
+# 3. Asks you to type the version, then tags and pushes the seven services and Studio, and waits
+#    for their eight image workflows; then Infra; then waits for you to rehearse a server
 #    install from the Infra tag; then the CLI last, since it runs the images of its own version.
 # 4. With --upgrade-notes, puts that file (the hand-written sections of releasing.md, "Release
 #    notes") on top of the CLI release.
@@ -20,7 +20,7 @@
 set -euo pipefail
 
 owner=baseveo
-image_repositories=(baseveo-gateway baseveo-auth baseveo-rest baseveo-realtime baseveo-storage baseveo-meta baseveo-studio)
+image_repositories=(baseveo-gateway baseveo-auth baseveo-rest baseveo-realtime baseveo-storage baseveo-meta baseveo-functions baseveo-studio)
 all_repositories=("${image_repositories[@]}" baseveo-infra baseveo-cli)
 notes_script="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/actions/release-notes/release-notes.sh"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -215,7 +215,7 @@ wait_for_all() {
   fi
 }
 
-echo "Step 1/3: the six services and Studio"
+echo "Step 1/3: the seven services and Studio"
 for repository in "${image_repositories[@]}"; do
   tag_and_push "$repository"
 done

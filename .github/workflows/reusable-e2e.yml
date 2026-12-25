@@ -25,7 +25,7 @@ jobs:
           # The sibling repositories are public: the token only raises the API's rate limit.
           GH_TOKEN: ${{ github.token }}
         run: |
-          for name in js cli gateway auth rest realtime storage meta studio; do
+          for name in js cli gateway auth rest realtime storage meta functions studio; do
             repo="Baseveo/baseveo-$name"
             if [[ "$repo" == "$GITHUB_REPOSITORY" ]]; then
               sha=$GITHUB_SHA
@@ -54,6 +54,9 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      # The runners use AppArmor, so the sandbox of edge functions needs its profile, as on a server.
+      - name: Allow the sandbox of edge functions in AppArmor
+        run: sudo apparmor_parser --replace sources/baseveo-cli/internal/stack/functions-apparmor.profile
       - run: pnpm install --frozen-lockfile
         working-directory: sources/baseveo-js
       - run: pnpm test:e2e
