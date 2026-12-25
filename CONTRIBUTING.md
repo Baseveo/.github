@@ -60,7 +60,10 @@ Signed-off-by: Your Name <you@example.com>
 
 `git commit -s` adds it for you. With it, you certify the [Developer Certificate of Origin 1.1](https://developercertificate.org/): that you wrote the change, or otherwise have the right to submit it under the repository's license. You keep the copyright on your contribution; nothing is assigned to the project.
 
-The one exception is Dependabot, in the pull requests it opens: a bot cannot certify the DCO, and its commits only change dependency versions.
+Bots cannot certify the DCO. Two narrow exceptions apply to pull requests opened by the corresponding bot:
+
+- Dependabot's own dependency updates.
+- Baseveo Workflow Pins may submit one GitHub-verified commit from its configured bot ID on a branch of the same repository. The DCO job reconstructs the expected changes from the parent and the shared workflows on main. It rejects any difference beyond the exact SHA updates, including changes to file modes or permissions. The same review and branch protections apply.
 
 The email becomes public in the history. To keep your personal address private, commit with the `noreply` address that GitHub gives you in [your email settings](https://github.com/settings/emails).
 

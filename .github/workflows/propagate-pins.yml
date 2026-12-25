@@ -1,0 +1,68 @@
+name: Propagate workflow pins
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/reusable-*.yml']
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Open pull requests and request auto-merge
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: propagate-workflow-pins
+  cancel-in-progress: false
+
+jobs:
+  propagate:
+    if: github.repository == 'baseveo/.github' && github.ref == 'refs/heads/main'
+    environment: workflow-pins
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        consumer:
+          - baseveo-auth
+          - baseveo-cli
+          - baseveo-docs
+          - baseveo-functions
+          - baseveo-gateway
+          - baseveo-go
+          - baseveo-infra
+          - baseveo-js
+          - baseveo-meta
+          - baseveo-realtime
+          - baseveo-rest
+          - baseveo-site
+          - baseveo-storage
+          - baseveo-studio
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Mint a short-lived token for one consumer
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app
+        with:
+          owner: baseveo
+          repositories: ${{ matrix.consumer }}
+          client-id: ${{ vars.WORKFLOW_PINS_CLIENT_ID }}
+          private-key: ${{ secrets.WORKFLOW_PINS_PRIVATE_KEY }}
+          permission-contents: write
+          permission-workflows: write
+          permission-pull-requests: write
+      - name: Reconcile callers against the latest merged workflows
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          CONSUMER: ${{ matrix.consumer }}
+          APPLY: ${{ github.event_name == 'push' || inputs.apply }}
+        run: python3 -I scripts/propagate_pins.py
