@@ -242,7 +242,7 @@ esac
                               env=dict(self.environment, TMPDIR=str(self.root), CI_RESULT=conclusion),
                               input=version + "\n", text=True, capture_output=True)
 
-    def test_dry_run_checks_nine_repositories_without_tagging(self):
+    def test_dry_run_checks_every_repository_without_tagging(self):
         result = self.coordinator("--dry-run")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Dry run: nothing was tagged.", result.stdout)
