@@ -47,6 +47,7 @@ The gateway is the only public entry point. It verifies the API key and the user
 | [baseveo-realtime](https://github.com/Baseveo/baseveo-realtime) | Postgres changes, broadcast and presence over WebSocket |
 | [baseveo-storage](https://github.com/Baseveo/baseveo-storage) | File storage with access controlled by Postgres policies |
 | [baseveo-meta](https://github.com/Baseveo/baseveo-meta) | Database catalog and SQL execution for Studio |
+| [baseveo-functions](https://github.com/Baseveo/baseveo-functions) | Edge functions: the project's own TypeScript, each function in a sandbox |
 
 ### Tools and SDKs
 
