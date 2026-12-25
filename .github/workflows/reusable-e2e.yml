@@ -27,7 +27,8 @@ jobs:
         run: |
           for name in js cli gateway auth rest realtime storage meta functions studio; do
             repo="Baseveo/baseveo-$name"
-            if [[ "$repo" == "$GITHUB_REPOSITORY" ]]; then
+            # GitHub can report the owner in a different case. Keep the caller's checkout.
+            if [[ "${repo,,}" == "${GITHUB_REPOSITORY,,}" ]]; then
               sha=$GITHUB_SHA
             else
               sha=$(gh api "repos/$repo/commits/main" --jq .sha)
